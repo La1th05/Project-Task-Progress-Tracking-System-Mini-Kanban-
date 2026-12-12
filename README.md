@@ -135,12 +135,3 @@ pytest -v
 | `TC-03` | `FR-3` (Create Task) | Valid task creation vs. empty title, invalid priority/status, or malformed deadline rejection |
 | `TC-04` | `FR-4` (Update & Delete) | Task edit, status move with automatic `task_history` insert, and Leader-only deletion |
 | `TC-05` | `FR-5` (Projects & Reports) | Leader project CRUD, cascade deletion, completion progress calculation, and Leader-only history |
-
----
-
-## 7. Stage 3 Repository & Submission Checklist
-- [x] Strict 3-Tier separation across `database/`, `src/`, and `tests/`.
-- [x] Core CRUD implemented for `FR-1` through `FR-5` across the 4 approved relational tables.
-- [ ] Unit tests (`TC-01` to `TC-05+`) executed with screenshots/logs attached to the Stage 3 PDF report.
-- [ ] Repository set to **Public** (or `dromali123-lang` added under `Settings > Collaborators > Add people`).
-- [ ] Direct GitHub link and completed Stage 3 PDF uploaded and finalized on Moodle.
