@@ -1,98 +1,146 @@
-# 📋 Mini Kanban — Task & Progress Tracking System
-**نظام مصغر لإدارة المهام وتتبع الإنجاز**
+# Project Task & Progress Tracking System (Mini Kanban) — Idea #5
 
-* **Course Deliverable:** Software Engineering Project — Phase 1 (System Analysis, Use Case Modeling & Mini-SRS)
-* **Prepared By:** Mashhour Rami Mashhour Abu Snaineh (`مشهور رامي مشهور أبو سنينة`)
-* **University ID:** `2350908014`
-* **Role:** Phase 1 Lead — System Analysis & Use Case Modeling
-* **Process Model:** Iterative & Incremental (Agile Mini-Scrum — 4 Weeks / 5 Moodle Phases)
+**Course:** Software Engineering (901341) — Al al-Bayt University  
+**College & Department:** Prince Al Hussein bin Abdullah College for IT — Computer Science Department  
+**Semester & Section:** First Semester 2026–2027 | Section S2  
+**Team Name:** PyBlaze  
+**Repository:** `https://github.com/La1th05/Project-Task-Progress-Tracking-System-Mini-Kanban-`  
+**Instructor Account:** `dromali123-lang` (`https://github.com/dromali123-lang`)  
+**Stage:** Stage 3 — Software Implementation and Testing (Week 3 | Weight: 7%)
 
 ---
 
-## 1. System Analysis & Process Model Justification (CLO1 & CLO3)
+## 1. Purpose & MVP Scope Boundaries
+This repository implements the **Stage 3 Minimum Viable Product (MVP)** for the **Mini Kanban Task & Progress Tracking System**, translating our approved Stage 1 Mini-SRS (`FR-1` to `FR-5`, `NFR-1` to `NFR-5`) and Stage 2 designs (`3-Tier Architecture`, `4-Table ER Diagram`, and `UI Mockups`) into modular, testable source code:
+- **Scope Limit:** **4 normalized relational tables** (`users`, `projects`, `tasks`, `task_history`) and **5 core CRUD workflows** (`FR-1` to `FR-5`), with no out-of-scope expansion prior to Stage 4.
+- **3-Tier Separation:** Clean separation between Presentation (Tier-1), Business Logic & Role Guards (Tier-2), and Relational Database Access (Tier-3).
+- **Explicitly Excluded from MVP:** Email/SMS notifications, file attachments, external tool integrations, payment/subscriptions, and advanced analytics.
 
-### 1.1 Problem Statement & System Overview
-Small academic and software development teams frequently coordinate daily tasks through scattered chat threads or static lists, leading to unclear task ownership, unprioritized workloads, missed deadlines, and zero real-time visibility into project completion.
+### Five Core CRUD Workflows (`FR-1` to `FR-5`)
+1. **Authentication & Roles (`FR-1`):** Email/password sign-in using PBKDF2-HMAC-SHA256 hashing, sanitized user responses, role-based routing, and Tier-2 access guards (`Project Leader` vs. `Team Member`).
+2. **Browse, Search & Filter (`FR-2`):** Three-column Kanban board (`TODO`, `DOING`, `DONE`) with title search, status/priority/assignee filtering, and deadline sorting.
+3. **Create Task (`FR-3`):** Create tasks linked to an existing project and assignee with required-field, priority (`LOW`, `MEDIUM`, `HIGH`), status, and ISO deadline (`YYYY-MM-DD`) validation.
+4. **Update, Move & Delete Task (`FR-4`):** Edit task details and move tasks across workflow columns with atomic `task_history` audit logging; task deletion is restricted server-side to the `Project Leader`.
+5. **Project Management & Basic Reports (`FR-5`):** `Project Leader` CRUD for projects (with cascade delete), basic progress summary (`total`, status counts, completion percentage), and read-only status transition history.
 
-**Mini Kanban** is a lightweight web-based Task & Progress Tracking System organized around a visual three-column workflow board (**To Do**, **Doing**, **Done**). It enables a **Project Leader** to create isolated project workspaces and assign tasks with explicit priority levels (`Low`, `Medium`, `High`) and deadline dates, while empowering **Team Members** to transition tasks across workflow columns. Every status transition is automatically logged into a relational audit table (`task_history`) to calculate accurate, real-time completion percentages.
+---
 
-### 1.2 Core MVP Scope (5 Essential Features)
-1. **Create & Manage Projects:** Establish isolated project workspaces owned by a Project Leader.
-2. **Full Task CRUD Operations:** Complete Create, Read, Update, and Delete lifecycle management for tasks.
-3. **3-Column Kanban Workflow Distribution:** Organize and transition tasks across `To Do`, `Doing`, and `Done` columns with automatic history logging.
-4. **Task Priority & Deadline Scheduling:** Enforce urgency levels (`Low`, `Medium`, `High`) and ISO deadline dates (`YYYY-MM-DD`) on every task.
-5. **4-Table Relational Persistence:** Store all data in a normalized relational database (`users`, `projects`, `tasks`, `task_history`).
+## 2. Team Members & Role Distribution (Team PyBlaze)
 
-### 1.3 Software Process Model Justification: Iterative & Incremental (Agile Mini-Scrum)
-The team selected the **Iterative & Incremental (Agile Mini-Scrum)** process model over the traditional Waterfall model to satisfy **CLO1** and **CLO3**:
+| # | Full Name | University ID | Primary Role |
+| :-: | :--- | :--- | :--- |
+| 1 | Laith Bassam Mahmoud Jaber | `2300908020` | Team Leader — Backend CRUD & Business Logic |
+| 2 | Fares Jihad Rajab Al-Natsheh | `2300908018` | System Architecture (3-Tier) & Database Design (ER) |
+| 3 | Mashhour Rami Mashhour Abu Sneneh | `2350908014` | Requirements Analysis & Use Case Modeling (Mini-SRS) |
+| 4 | Qusai Riyad Shafiq Abu Khalil | `2350908018` | Frontend UI Mockups & User Flows |
+| 5 | Ziad Fadi Ata Al-Buraissi | `2300908093` | Testing, QA & Documentation |
 
-| Evaluation Criterion | Waterfall Model (Rejected) | Iterative & Incremental Mini-Scrum (Selected) |
+---
+
+## 3. 3-Tier Architecture & Technology Stack
+
+| Tier | Technology | Responsibilities |
 | :--- | :--- | :--- |
-| **Instructor Feedback Loop** | Feedback occurs after coding is finished, making requirement fixes costly. | Weekly Moodle feedback gates (Phases 1–3) allow early refinement of SRS, ER, and UI. |
-| **Risk & Integration Timing** | Late integration in Week 4 risks schema and UI mismatches. | Incremental weekly handoffs verify schema, backend CRUD, and UI early. |
-| **5-Member Parallelism** | Downstream developers wait idle until documentation is completely frozen. | Analysis, ER design, UI mockups, and CRUD coding progress concurrently across weekly sprints. |
+| **Tier-1 (Presentation)** | HTML5 / CSS3 / JavaScript (UI-1 to UI-5) | Login screen, 3-column Kanban board, task create/edit modals, and leader project dashboard |
+| **Tier-2 (Business Logic)** | Python 3 + FastAPI adapter | Input validation, PBKDF2 auth, server-side role guards (`403` enforcement), filtering/sorting, atomic status transitions, and progress calculation |
+| **Tier-3 (Data Layer)** | SQLite3 (`PRAGMA foreign_keys = ON`) | 4 normalized tables (`users`, `projects`, `tasks`, `task_history`), PK/FK cascade rules, `CHECK` constraints, and query indexes |
 
 ---
 
-## 2. Use Case Modeling & Specifications
-
-### 2.1 UML Use Case Diagram
-![Mini Kanban Use Case Diagram](use_case_diagram.png)
-
-### 2.2 Actors & Dependency Rules
-* **Project Leader (Primary Actor):** Creates and manages projects, creates/assigns tasks, updates/deletes tasks, moves tasks across columns, and monitors completion metrics.
-* **Team Member (Primary Actor):** Collaborates within assigned projects by creating tasks, updating details, moving tasks (`To Do` → `Doing` → `Done`), and filtering/viewing progress.
-* **`<<include>>` Relationship (`UC-02 Create Task` ➔ `UC-03 Set Priority & Deadline`):** Creating a task obligatorily includes setting a valid Priority (`Low`, `Medium`, `High`) and a Deadline date; the system rejects saving tasks without them.
-
-### 2.3 Use Case Specification Summary
-
-| ID | Use Case Name | Primary Actor(s) | Precondition | Postcondition / System Outcome |
-| :--- | :--- | :--- | :--- | :--- |
-| **UC-01** | **Create & Manage Project** | Project Leader | Leader account exists in `users`. | New project saved in `projects` with `owner_id`. |
-| **UC-02** | **Create Task** | Project Leader, Team Member | Active project and valid assignee exist. | New task saved in `tasks` with initial status `TODO`. |
-| **UC-03** | **Set Priority & Deadline** | *Included by UC-02 (`<<include>>`)* | Task creation form is open. | Stores validated priority (`LOW`/`MEDIUM`/`HIGH`) and ISO deadline. |
-| **UC-04** | **Update / Delete Task** | Project Leader, Team Member | Target task exists in database. | Task updated in `tasks`, or deleted along with its history via cascade. |
-| **UC-05** | **Move Task (`To Do` / `Doing` / `Done`)** | Project Leader, Team Member | Task exists in a valid state. | `tasks.status` updated and transition logged in `task_history`. |
-| **UC-06** | **View Progress & Filter Tasks** | Project Leader, Team Member | Project exists in database. | Displays live completion % (`Done / Total`) and filtered task cards. |
+## 4. Repository Structure
+```text
+Project-Task-Progress-Tracking-System-Mini-Kanban-/
+├── README.md
+├── .gitignore
+├── database/
+│   ├── schema.sql                  # Tier-3: 4-table relational schema, constraints & indexes
+│   └── seed.py                     # Initializes and seeds SQLite DB with hashed passwords
+├── src/
+│   ├── __init__.py
+│   ├── exceptions.py               # Domain errors (Validation, Auth, PermissionDenied, NotFound)
+│   ├── db/
+│   │   ├── __init__.py
+│   │   └── connection.py           # SQLite connection helper, schema loader & ACID transactions
+│   ├── auth/
+│   │   ├── __init__.py
+│   │   └── auth_service.py         # FR-1: Login, PBKDF2 password hashing & role guards
+│   ├── board/
+│   │   ├── __init__.py
+│   │   └── board_service.py        # FR-2: Board columns, title search, filters & deadline sort
+│   ├── tasks/
+│   │   ├── __init__.py
+│   │   └── task_service.py         # FR-3 & FR-4: Task CRUD, atomic history log & Leader delete
+│   ├── projects/
+│   │   ├── __init__.py
+│   │   └── project_service.py      # FR-5: Leader project CRUD, progress summary & history view
+│   └── api/
+│       ├── __init__.py
+│       └── app.py                  # Thin FastAPI HTTP adapter for Tier-1 frontend integration
+└── tests/
+    └── test_mvp.py                 # Unit tests covering TC-01 through TC-05+
+```
 
 ---
 
-## 3. Simplified Software Requirements Specification (Mini-SRS)
+## 5. Setup & Running Locally
 
-### 3.1 Functional Requirements (FR)
+### Prerequisites
+- Python 3.10+
+- `pip`
 
-| Req ID | Requirement Title | Technical Specification | Mapped UC / Table |
+### Installation & Database Seed
+```bash
+# 1. Clone the repository
+git clone [https://github.com/La1th05/Project-Task-Progress-Tracking-System-Mini-Kanban-.git](https://github.com/La1th05/Project-Task-Progress-Tracking-System-Mini-Kanban-.git)
+cd Project-Task-Progress-Tracking-System-Mini-Kanban-
+
+# 2. Create and activate a virtual environment
+python -m venv .venv
+# Windows (PowerShell):
+.\.venv\Scripts\Activate.ps1
+# macOS / Linux:
+# source .venv/bin/activate
+
+# 3. Install dependencies
+pip install fastapi uvicorn pytest
+
+# 4. Initialize and seed the 4-table SQLite database
+python -m database.seed
+```
+
+### Start the Backend API
+```bash
+uvicorn src.api.app:app --reload
+```
+Interactive API documentation will be available at `http://127.0.0.1:8000/docs`.
+
+### Seeded Demo Accounts (Local Development Only)
+| Role | Email | Password | Default Route |
 | :--- | :--- | :--- | :--- |
-| **FR-1** | **Project Creation & Management** | The system shall allow a Project Leader to create new projects (`name`, `description`, `owner_id`) and list all active projects. | `UC-01` (`users`, `projects`) |
-| **FR-2** | **Full Task CRUD Operations** | The system shall support Create, Read (single & project-wide list), Update, and Delete operations on tasks. | `UC-02`, `UC-04` (`tasks`) |
-| **FR-3** | **Kanban Workflow & History Logging** | The system shall distribute tasks across `TODO`, `DOING`, and `DONE` columns. Moving a task shall update `tasks.status` and auto-insert (`old_status`, `new_status`, `changed_at`) into `task_history`. | `UC-05` (`tasks`, `task_history`) |
-| **FR-4** | **Priority & Deadline Validation** | The system shall enforce mandatory selection of a valid priority (`LOW`, `MEDIUM`, `HIGH`) and ISO deadline date (`YYYY-MM-DD`), rejecting empty titles or invalid values. | `UC-03` (`tasks`) |
-| **FR-5** | **Progress Calculation & Filtering** | The system shall dynamically calculate project completion percentage as `(DONE_tasks / Total_tasks) * 100` and filter tasks by status, priority, or assignee. | `UC-06` (`projects`, `tasks`) |
+| `Project Leader` | `2300908020@st.aabu.edu.jo` | `Leader123!` | Project Dashboard (`UI-5`) |
+| `Team Member` | `2300908018@st.aabu.edu.jo` | `Member123!` | Kanban Board (`UI-2`) |
 
-### 3.2 Non-Functional Requirements (NFR)
+---
 
-| Req ID | Quality Attribute | Requirement Specification |
+## 6. Testing & Verification (`TC-01` to `TC-05`)
+Run the automated unit test suite from the project root:
+```bash
+pytest -v
+```
+
+| Test ID | Requirement | Verified Scope |
 | :--- | :--- | :--- |
-| **NFR-1** | **3-Tier Architectural Separation** | Strictly separate Presentation (Frontend UI), Application Logic (Python CRUD & validation), and Data Storage (SQLite/PostgreSQL). Direct SQL queries from the UI are prohibited. |
-| **NFR-2** | **Usability & Visual Clarity** | Render all three columns (`To Do`, `Doing`, `Done`) side-by-side with color-coded priority badges (`Red` = High, `Yellow` = Medium, `Blue` = Low). |
-| **NFR-3** | **Data & Referential Integrity** | Enforce Primary Keys, `UNIQUE` email constraints, Foreign Keys with `ON DELETE CASCADE`, and parameterized SQL queries to prevent SQL injection. |
-| **NFR-4** | **Version Control & Traceability** | Maintain all deliverables and source code in this shared GitHub repository with individual member commits mapped to weekly Moodle phases. |
+| `TC-01` | `FR-1` (Auth & Roles) | Valid login & role routing vs. invalid credentials (`401`) and unauthorized role actions (`403`) |
+| `TC-02` | `FR-2` (Browse & Search) | Board grouping, title search, status/priority/assignee filters, and deadline sorting |
+| `TC-03` | `FR-3` (Create Task) | Valid task creation vs. empty title, invalid priority/status, or malformed deadline rejection |
+| `TC-04` | `FR-4` (Update & Delete) | Task edit, status move with automatic `task_history` insert, and Leader-only deletion |
+| `TC-05` | `FR-5` (Projects & Reports) | Leader project CRUD, cascade deletion, completion progress calculation, and Leader-only history |
 
 ---
 
-## 4. Relational Database CRUD Operations Matrix (4 Tables)
-
-| Entity (Table) | **C** — Create | **R** — Read | **U** — Update | **D** — Delete |
-| :--- | :--- | :--- | :--- | :--- |
-| **`users`**<br>*(id, full_name, email, role, created_at)* | Register a new team member (`create_user`) with unique email validation. | Fetch user profile or populate the Assignee dropdown list in the UI. | Update user display name or role. | Remove user record (restricted if owning active projects). |
-| **`projects`**<br>*(id, name, description, owner_id, created_at)* | Create a new project (`create_project`) linked to `owner_id`. | List all projects (`list_projects`) or retrieve project metadata & progress %. | Edit project title or description. | Delete project; triggers `ON DELETE CASCADE` to remove all child tasks. |
-| **`tasks`**<br>*(id, project_id, assignee_id, title, description, status, priority, deadline, created_at)* | Insert a new task (`create_task`) with default status `TODO`, priority, and deadline. | View single task (`get_task`) or list/filter tasks by column (`list_project_tasks`). | Edit task fields (`update_task_details`) or transition status (`update_task_status`). | Delete specific task (`delete_task`); cascades deletion to `task_history`. |
-| **`task_history`**<br>*(id, task_id, old_status, new_status, changed_at)* | **Auto-inserted** whenever `update_task_status` moves a task between columns. | Query chronological status transitions per task for workflow auditing. | *Immutable Audit Log* (records are never manually edited). | Automatically deleted via `ON DELETE CASCADE` when parent task is deleted. |
-
----
-
-## 5. Team Handoff Contract (Phases 2 & 3)
-* **Fares Al-Natsheh (Phase 2 — ER & Architecture):** Implement the 4-table SQL schema (`users`, `projects`, `tasks`, `task_history`) with PK/FK constraints and `ON DELETE CASCADE` rules matching Section 4.
-* **Qusai Abu Khalil (Phase 2 — UI Mockups & Phase 3 — Frontend):** Design the 3 wireframe screens (Project Header & Progress Bar, 3-Column Kanban Board, Task Create/Edit Modal) covering `UC-01` through `UC-06`.
-* **Laith Jaber (Phase 3 — Backend CRUD):** Implement parameterized Python CRUD functions (`create_user`, `create_project`, `create_task`, `get_task`, `list_project_tasks`, `update_task_details`, `update_task_status`, `delete_task`, `get_project_progress`) satisfying `FR-1` to `FR-5`.
-* **Ziad Al-Baraisi (Phase 3 — QA & Testing):** Derive positive and negative `pytest` cases directly from `FR-1` through `FR-5`.
+## 7. Stage 3 Repository & Submission Checklist
+- [x] Strict 3-Tier separation across `database/`, `src/`, and `tests/`.
+- [x] Core CRUD implemented for `FR-1` through `FR-5` across the 4 approved relational tables.
+- [ ] Unit tests (`TC-01` to `TC-05+`) executed with screenshots/logs attached to the Stage 3 PDF report.
+- [ ] Repository set to **Public** (or `dromali123-lang` added under `Settings > Collaborators > Add people`).
+- [ ] Direct GitHub link and completed Stage 3 PDF uploaded and finalized on Moodle.
