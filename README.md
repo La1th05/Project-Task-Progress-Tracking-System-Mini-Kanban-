@@ -72,7 +72,8 @@ Project-Task-Progress-Tracking-System-Mini-Kanban-/
 │       ├── __init__.py
 │       └── app.py                  # Thin FastAPI HTTP adapter for Tier-1 frontend integration
 └── tests/
-    └── test_mvp.py                 # Unit tests covering TC-01 through TC-05+
+    ├── test_mvp.py                 # Unit tests covering TC-01 through TC-05+
+    └── test_results.txt            # Recorded pytest execution log (34 passed)
 ```
 
 ---
