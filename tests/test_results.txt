@@ -1,0 +1,43 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-9.2.0, pluggy-1.7.0 -- C:\projects\MiniKanban\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\projects\MiniKanban
+plugins: anyio-4.16.0
+collecting ... collected 34 items
+
+tests/testing.py::test_password_hash_is_salted_and_verifiable PASSED     [  2%]
+tests/testing.py::test_registration_returns_user_without_password_hash PASSED [  5%]
+tests/testing.py::test_registration_rejects_duplicate_email PASSED       [  8%]
+tests/testing.py::test_login_accepts_valid_credentials_and_routes_by_role PASSED [ 11%]
+tests/testing.py::test_login_rejects_wrong_password PASSED               [ 14%]
+tests/testing.py::test_team_member_cannot_pass_leader_guard PASSED       [ 17%]
+tests/testing.py::test_unauthenticated_user_is_rejected PASSED           [ 20%]
+tests/testing.py::test_board_contains_all_three_workflow_columns PASSED  [ 23%]
+tests/testing.py::test_board_filters_tasks_by_title_status_and_priority PASSED [ 26%]
+tests/testing.py::test_board_rejects_invalid_status_filter PASSED        [ 29%]
+tests/testing.py::test_board_rejects_invalid_sort_order PASSED           [ 32%]
+tests/testing.py::test_member_sees_only_projects_with_assigned_tasks PASSED [ 35%]
+tests/testing.py::test_project_leader_can_list_owned_projects PASSED     [ 38%]
+tests/testing.py::test_board_rejects_invalid_priority_filter PASSED      [ 41%]
+tests/testing.py::test_create_task_stores_valid_task PASSED              [ 44%]
+tests/testing.py::test_create_task_rejects_invalid_fields[   -2026-12-25-HIGH-TODO-Title is required] PASSED [ 47%]
+tests/testing.py::test_create_task_rejects_invalid_fields[Valid title-2026-12-25-URGENT-TODO-Priority must be one of] PASSED [ 50%]
+tests/testing.py::test_create_task_rejects_invalid_fields[Valid title-2026-12-25-HIGH-BLOCKED-Status must be one of] PASSED [ 52%]
+tests/testing.py::test_create_task_rejects_invalid_fields[Valid title-25-12-2026-HIGH-TODO-valid date] PASSED [ 55%]
+tests/testing.py::test_create_task_rejects_invalid_fields[Valid title-2026-02-30-HIGH-TODO-valid date] PASSED [ 58%]
+tests/testing.py::test_create_task_rejects_missing_assignee PASSED       [ 61%]
+tests/testing.py::test_create_task_rejects_unknown_project PASSED        [ 64%]
+tests/testing.py::test_update_task_changes_fields_and_records_status_history PASSED [ 67%]
+tests/testing.py::test_move_task_status_changes_only_status_and_records_history PASSED [ 70%]
+tests/testing.py::test_team_member_cannot_delete_task PASSED             [ 73%]
+tests/testing.py::test_project_leader_can_delete_task PASSED             [ 76%]
+tests/testing.py::test_only_project_leader_can_create_project PASSED     [ 79%]
+tests/testing.py::test_project_name_is_required PASSED                   [ 82%]
+tests/testing.py::test_leader_can_update_project PASSED                  [ 85%]
+tests/testing.py::test_team_member_cannot_update_or_delete_project PASSED [ 88%]
+tests/testing.py::test_progress_calculates_total_and_completion_percentage PASSED [ 91%]
+tests/testing.py::test_empty_project_progress_is_zero PASSED             [ 94%]
+tests/testing.py::test_only_project_leader_can_view_history PASSED       [ 97%]
+tests/testing.py::test_deleting_project_cascades_to_its_tasks_and_history PASSED [100%]
+
+============================= 34 passed in 0.62s ==============================

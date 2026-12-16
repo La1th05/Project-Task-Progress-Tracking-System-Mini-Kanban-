@@ -10,15 +10,15 @@ def list_visible_projects(conn,current_user):
     #shows all the projects visible to the singed-in user
     user = require_authenticated(current_user)
     if user["role"] == "Project Leader":
-        row=conn.execute(
-            """
-            SELECT p.id,p.full_name,p.description, p.created_at
-            u.full_name AS owner_name
-            from projects p 
-            JOIN  users u ON u.id=p.owner_id
-            ORDER BY  p.created_at DESC, p.id DESC
-            """
-        ).fetchall()
+        rows = conn.execute(
+        """
+        SELECT p.id, p.owner_id, p.name, p.description, p.created_at,
+               u.full_name AS owner_name
+        FROM projects p
+        JOIN users u ON u.id = p.owner_id
+        ORDER BY p.created_at DESC, p.id DESC
+        """
+    ).fetchall()
     else:
         rows =conn.execute(
             """
@@ -61,7 +61,7 @@ def get_kanban_board(conn,
                     assignee_id: Optional[int] = None,
                      sort_order="ASC"):
     user= require_authenticated(current_user)
-    project=_ensure_project_accessible(project_id)
+    project = _ensure_project_accessible(conn, user, project_id)
     
     order_dir= sort_order.strip().upper()
     if order_dir not in VALID_SORT_ORDERS:
@@ -73,17 +73,19 @@ def get_kanban_board(conn,
         clauses.append("lower(t.title) LIKE ?")
         params.append(f"%{search_title.strip().lower()}%")
     if status:
-        clean_status=status.strip().upper()
+        clean_status = status.strip().upper()
         if clean_status not in VALID_STATUSES:
-            ValueError(f"Invalid status filter '{status}'.")
+            raise ValueError(f"Invalid status filter '{status}'.")
         clauses.append("t.status = ?")
         params.append(clean_status)
+
     if priority:
-        clean_priority=priority.strip().upper()
+        clean_priority = priority.strip().upper()
         if clean_priority not in VALID_PRIORITIES:
-            ValueError(f"Invalid priority filter '{priority}'.")
+            raise ValueError(f"Invalid priority filter '{priority}'.")
         clauses.append("t.priority = ?")
         params.append(clean_priority)
+
     if assignee_id is not None:
         clauses.append("t.assignee_id = ?")
         params.append(assignee_id)

@@ -1,20 +1,15 @@
 # Project Task & Progress Tracking System (Mini Kanban) — Idea #5
 
-**Course:** Software Engineering (901341) — Al al-Bayt University  
-**College & Department:** Prince Al Hussein bin Abdullah College for IT — Computer Science Department  
-**Semester & Section:** First Semester 2026–2027 | Section S2  
+**Course:** Software Engineering (901341) — Al al-Bayt University
 **Team Name:** PyBlaze  
 **Repository:** `https://github.com/La1th05/Project-Task-Progress-Tracking-System-Mini-Kanban-`  
-**Instructor Account:** `dromali123-lang` (`https://github.com/dromali123-lang`)  
-**Stage:** Stage 3 — Software Implementation and Testing (Week 3 | Weight: 7%)
-
+**Stage:** Stage 3 — Software Implementation and Testing 
 ---
 
 ## 1. Purpose & MVP Scope Boundaries
 This repository implements the **Stage 3 Minimum Viable Product (MVP)** for the **Mini Kanban Task & Progress Tracking System**, translating our approved Stage 1 Mini-SRS (`FR-1` to `FR-5`, `NFR-1` to `NFR-5`) and Stage 2 designs (`3-Tier Architecture`, `4-Table ER Diagram`, and `UI Mockups`) into modular, testable source code:
 - **Scope Limit:** **4 normalized relational tables** (`users`, `projects`, `tasks`, `task_history`) and **5 core CRUD workflows** (`FR-1` to `FR-5`), with no out-of-scope expansion prior to Stage 4.
 - **3-Tier Separation:** Clean separation between Presentation (Tier-1), Business Logic & Role Guards (Tier-2), and Relational Database Access (Tier-3).
-- **Explicitly Excluded from MVP:** Email/SMS notifications, file attachments, external tool integrations, payment/subscriptions, and advanced analytics.
 
 ### Five Core CRUD Workflows (`FR-1` to `FR-5`)
 1. **Authentication & Roles (`FR-1`):** Email/password sign-in using PBKDF2-HMAC-SHA256 hashing, sanitized user responses, role-based routing, and Tier-2 access guards (`Project Leader` vs. `Team Member`).

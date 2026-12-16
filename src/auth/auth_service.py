@@ -74,7 +74,7 @@ def register_user(
             user_id=int(cur.lastrowid)
     except sqlite3.IntegrityError as exc:
         raise ValueError("An account with this email already exists.") from exc
-    row = conn.execute("SELECT * from users where id=?",(user_id)).fetchone()
+    row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
     return _clean_user(row)
 
 def login(conn, email, password):
@@ -83,11 +83,11 @@ def login(conn, email, password):
     if not clean_email or not password:
         raise ValueError("Invalid email or password. Try again.")
     
-    row=conn.execute(
-        "SELECT id, full_name,email,password_hash,role FROM users WHERE lower(email)=?"(clean_email,),
-    ).fetchone()
+    row = conn.execute(
+    "SELECT id, full_name, email, password_hash, role FROM users WHERE lower(email) = ?",
+    (clean_email,),).fetchone()
     
-    if row is None or verfiy_password(password,row["password_hash"]):
+    if row is None or not verfiy_password(password,row["password_hash"]):
         raise ValueError("Invalid email or password. Try again.")
     
     user=_clean_user(row)

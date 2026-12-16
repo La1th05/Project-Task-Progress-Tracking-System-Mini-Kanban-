@@ -151,7 +151,7 @@ def update_task(conn,
     return get_task_by_id(conn, user, task_id)
 
 def move_task_status(conn,current_user,task_id,new_status):
-    return update_task(conn,current_user,task_id,new_status)
+    return update_task(conn,current_user,task_id=task_id,status=new_status)
 
 def delete_task(conn,current_user,task_id):
     require_leader(current_user)

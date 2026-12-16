@@ -4,8 +4,8 @@ from pathlib import Path
 
 from src.auth.auth_service import ROLE_LEADER, ROLE_MEMBER, register_user
 from src.db.connection import DEFAULT_DB_PATH, get_connection, init_db
-from src.projects import create_project
-from src.tasks import create_task, move_task_status
+from src.Projects import create_project
+from src.Tasks import create_task, move_task_status
 
 
 def seed_database(db_path: Path = DEFAULT_DB_PATH) -> None:
