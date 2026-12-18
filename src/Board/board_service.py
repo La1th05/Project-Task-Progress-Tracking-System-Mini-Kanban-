@@ -1,6 +1,6 @@
 import sqlite3
-from auth import require_authenticated,VALID_ROLES
-from Projects import get_project_progress
+from src.auth import require_authenticated,VALID_ROLES
+from src.Projects import get_project_progress
 from typing import Optional
 VALID_STATUSES = ("TODO", "DOING", "DONE")
 VALID_PRIORITIES = ("LOW", "MEDIUM", "HIGH")

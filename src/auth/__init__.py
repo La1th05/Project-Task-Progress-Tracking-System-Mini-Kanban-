@@ -1,4 +1,4 @@
-from auth_service import (require_authenticated,
+from .auth_service import (require_authenticated,
                           list_user,
                           require_leader,
                           login,

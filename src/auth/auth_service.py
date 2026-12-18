@@ -1,11 +1,13 @@
-from db import transaction
+from src.db import transaction
 import sqlite3
 import secrets
 import hashlib
 import hmac
 
 PBKDF2_ITERATIONS = 100000
-VALID_ROLES=("Project Leader","Team Member")
+ROLE_LEADER = "Project Leader"
+ROLE_MEMBER = "Team Member"
+VALID_ROLES = (ROLE_LEADER, ROLE_MEMBER)
 
 def Hash_passwords(password):
     if not password or len(password)<6:
@@ -91,7 +93,7 @@ def login(conn, email, password):
         raise ValueError("Invalid email or password. Try again.")
     
     user=_clean_user(row)
-    user["redirect_to"]= "dashboard" if user["role"] == "Project Leader" else "board"
+    user["redirect_to"]= "dashboard" if user["role"] == ROLE_LEADER else "board"
     
     return user
 
@@ -104,7 +106,7 @@ def require_authenticated(current_user):
 def require_leader (current_user):
     #to check if the task is eligible for the user
     user= require_authenticated(current_user)
-    if user["role"] != "Project Leader":
+    if user["role"] != ROLE_LEADER:
         raise ValueError("Action restricted to Project Leader only.")
     return user
 

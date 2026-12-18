@@ -1,0 +1,57 @@
+<div class="login-shell">
+  <div class="login-card">
+    <section class="welcome">
+      {{ logo() }}
+      <div class="welcome-art" aria-hidden="true">
+        <div class="orbit"></div><div class="orbit small"></div>
+        <div class="art-card one"><span class="artbox">{{ icon('board',24) }}</span><div><i></i><i></i></div></div>
+        <div class="art-card two"><span class="artbox">{{ icon('clock',24) }}</span><div><i></i><i></i></div></div>
+        <div class="art-card three"><span class="artbox">{{ icon('check',26) }}</span><div><i></i><i></i></div></div>
+      </div>
+      <div><span class="eyebrow">MINI KANBAN</span><h2>Every task has<br>a place<span>.</span></h2></div>
+    </section>
+    <section class="login-form">
+      <div class="mobile-brand">{{logo()}}</div>
+      <h1>Welcome back</h1><p>Sign in to your project workspace.</p>
+      <form data-form="login">
+        <label>Email address<span class="prefix">{{ icon('mail') }}<input name="email" type="email" autocomplete="username" placeholder="you@example.com" required></span></label>
+        <label>Password<span class="prefix">{{ icon('lock') }}<input name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button class="icon-btn" type="button" data-op="reveal" aria-label="Show password">{{icon('eye')}}</button></span></label>
+        {% if error %}<div role="alert" class="form-error">{{error}}</div>{% endif %}
+        {% if notice %}<p role="status">{{notice}}</p>{% endif %}
+        <button class="btn primary full">Sign in {{icon('arrow')}}</button>
+      </form>
+      <button type="button" class="btn full" style="margin-top:12px" data-op="open-register">{{icon('users',16)}} Create an account</button>
+      {% if local_demo %}
+      <div class="demo"><span>Fill a demo account</span><div class="row">
+        <button class="btn" data-op="fill" data-email="2300908020@st.aabu.edu.jo" data-pass="Leader123!">{{icon('grid',16)}} Project leader</button>
+        <button class="btn" data-op="fill" data-email="2300908018@st.aabu.edu.jo" data-pass="Member123!">{{icon('users',17)}} Team member</button>
+      </div></div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+
+<dialog id="register-dialog" aria-label="Create account">
+  <form data-form="register">
+    <div class="dialog-head">
+      <h2>Create account</h2>
+      <button type="button" data-op="close" class="icon-btn" aria-label="Close">{{icon('x',20)}}</button>
+    </div>
+    <label>Full name<input name="full_name" autocomplete="name" maxlength="100" placeholder="Your full name" required></label>
+    <label>Email address<span class="prefix">{{ icon('mail') }}<input name="email" type="email" autocomplete="email" placeholder="you@st.aabu.edu.jo" required></span></label>
+    <div class="form-grid">
+      <label>Role
+        <select name="role" required>
+          <option value="Team Member">Team Member</option>
+          <option value="Project Leader">Project Leader</option>
+        </select>
+      </label>
+      <label>Password<span class="prefix">{{ icon('lock') }}<input name="password" type="password" autocomplete="new-password" minlength="6" placeholder="Min. 6 characters" required><button class="icon-btn" type="button" data-op="reveal" aria-label="Show password">{{icon('eye')}}</button></span></label>
+    </div>
+    <div class="form-error" role="alert" hidden></div>
+    <div class="dialog-foot">
+      <button type="button" class="btn" data-op="close">Cancel</button>
+      <button class="btn primary" type="submit">Create account {{icon('arrow')}}</button>
+    </div>
+  </form>
+</dialog>

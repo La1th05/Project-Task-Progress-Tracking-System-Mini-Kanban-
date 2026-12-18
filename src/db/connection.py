@@ -2,8 +2,10 @@ import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
-DB_PATH=r"DataBase\Task & Progress Tracking System (Mini Kanban).sqlite"
-DB_SCHEMA_PATH=r"DataBase\Task & Progress Tracking System (Mini Kanban).sql"
+ROOT_DIR = Path(__file__).resolve().parents[2]
+DB_PATH = ROOT_DIR / "DataBase" / "Task & Progress Tracking System (Mini Kanban).sqlite"
+DEFAULT_DB_PATH = DB_PATH
+DB_SCHEMA_PATH = ROOT_DIR / "DataBase" / "Task & Progress Tracking System (Mini Kanban).sql"
 
 def get_connection(db_path=DB_PATH):
     #connect to the database

@@ -1,0 +1,45 @@
+<section class="progressbar" aria-label="Project completion">
+  <b>Project progress</b><div class="track"><i style="width:{{progress.completion_pct}}%"></i></div>
+  <strong>{{'%g'|format(progress.completion_pct)}}%</strong><span>{{progress.counts.DONE}} of {{progress.total}} done</span>
+</section>
+<form class="filters" data-form="filter">
+  <div class="search">
+    <button aria-label="Search" title="Search by title">{{icon('search')}}</button>
+    <input type="search" name="search_title" placeholder="Search tasks" aria-label="Search tasks" value="{{filters.get('search_title','')}}">
+  </div>
+  {% set controls = [('status','Status',[('TODO','To do'),('DOING','Doing'),('DONE','Done')]),('priority','Priority',[('HIGH','High'),('MEDIUM','Medium'),('LOW','Low')])] %}
+  {% for key,label,options in controls %}
+  <span class="drop"><select aria-label="{{label}}" name="{{key}}">
+    <option value="">{{label}}</option>{% for value,text in options %}<option value="{{value}}" {{'selected' if filters.get(key)==value}}>{{text}}</option>{% endfor %}
+  </select>{{icon('down',14)}}</span>
+  {% endfor %}
+  <span class="drop people"><select name="assignee_id" aria-label="Assignee">
+    <option value="">Assignee</option>
+    {% for m in users %}<option value="{{m.id}}" {{'selected' if filters.get('assignee_id')==m.id|string}}>{{m.full_name}}</option>{% endfor %}
+  </select>{{icon('down',14)}}</span>
+  <span class="drop order">{{icon('sort',16)}}<select name="sort_order" aria-label="Sort by deadline">
+    <option value="ASC">Due date ↑</option><option value="DESC" {{'selected' if filters.get('sort_order')=='DESC'}}>Due date ↓</option>
+  </select></span>
+  {% if filters and filters!={'sort_order':'ASC'} %}<button type="button" class="reset" data-op="reset">Clear</button>{% endif %}
+</form>
+{% if not tasks and progress.total %}<div class="noresults">No tasks match these filters. <button class="reset" data-op="reset">Clear filters</button></div>{% endif %}
+<div class="board">
+  {% for key in states %}
+  <section data-status="{{key}}" class="lane {{key}}">
+    <div class="lane-title"><h2>{{status(key)}}</h2><b>{{columns[key]|length}}</b>
+      <button class="icon-btn" data-op="new-task" data-status="{{key}}" aria-label="Add task to {{key}}">{{icon('plus',18)}}</button>
+    </div>
+    {% for t in columns[key] %}
+    <button class="card" data-op="edit-task" data-info="{{t|tojson|forceescape}}" data-id="{{t.id}}" draggable="true">
+      <span class="card-top">{{priority(t.priority)}}<small>PB-{{'%03d'|format(t.id)}}</small></span>
+      <strong>{{ t.title }}</strong>
+      {% if t.description %}<span class="card-desc">{{t.description}}</span>{% endif %}
+      <span class="card-foot"><span class="owner">{{avatar(t.assignee_name, t.assignee_id)}}<span>{{(t.assignee_name or 'Unassigned').split()[0]}}</span></span>
+      <span class="date {{'late' if t.deadline<today and key!='DONE'}}" title="{{t.deadline}}">{{icon('calendar',14)}}{{'Today' if t.deadline==today else t.deadline|shortdate}}</span></span>
+    </button>
+    {% endfor %}
+    {% if not columns[key] %}<div class="empty-lane">{{'No matches' if filters and progress.total else 'No tasks yet'}}</div>{% endif %}
+    <button class="add" data-op="new-task" data-status="{{key}}">{{icon('plus',16)}}Add task</button>
+  </section>
+  {% endfor %}
+</div>

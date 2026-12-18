@@ -1,7 +1,7 @@
 import sqlite3
 from datetime import date, datetime, timezone
-from auth import require_leader,require_authenticated
-from db import transaction
+from src.auth import require_leader,require_authenticated
+from src.db import transaction
 from typing import Optional
 VALID_STATUSES = ("TODO", "DOING", "DONE")
 VALID_PRIORITIES = ("LOW", "MEDIUM", "HIGH")

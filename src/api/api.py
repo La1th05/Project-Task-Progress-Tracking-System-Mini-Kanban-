@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import secrets
-from typing import Any, Dict, Optional
+from typing import Any, Dict, NoReturn, Optional
 
 from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -24,6 +24,32 @@ app.add_middleware(
 # In-memory MVP session store: token -> sanitized user dict
 SESSIONS: Dict[str, Dict[str, Any]] = {}
 
+
+def raise_http_error(exc: Exception, *, default_status: int = 422) -> NoReturn:
+    """Map Tier-2 domain errors to HTTP status codes expected by the frontend."""
+    detail = str(exc) or "Request could not be completed."
+    if isinstance(exc, PermissionError):
+        raise HTTPException(status_code=403, detail=detail) from exc
+    if isinstance(exc, LookupError):
+        raise HTTPException(status_code=404, detail=detail) from exc
+
+    msg = detail.lower()
+    if default_status == 401:
+        status_code = 401
+    elif "already exists" in msg:
+        status_code = 409
+    elif "not found" in msg:
+        status_code = 404
+    elif any(
+        term in msg
+        for term in ("restricted to project leader", "permission", "forbidden", "restricted", "unauthorized")
+    ):
+        status_code = 403
+    else:
+        status_code = default_status
+
+
+
 def get_current_user(x_session_token: Optional[str] = Header(default=None)) -> Dict[str, Any]:
     user = SESSIONS.get(x_session_token or "")
     if not user:
@@ -35,6 +61,11 @@ class LoginPayload(BaseModel):
     email: str
     password: str
 
+class RegisterPayload(BaseModel):
+    full_name: str
+    email: str
+    password: str
+    role: str = auth_service.ROLE_MEMBER
 
 class ProjectPayload(BaseModel):
     name: str
@@ -64,12 +95,42 @@ class TaskUpdatePayload(BaseModel):
 def api_login(payload: LoginPayload) -> Dict[str, Any]:
     conn = get_connection()
     try:
-        user = auth_service.login(conn, payload.email, payload.password)
+        user = dict(auth_service.login(conn, payload.email, payload.password))
+        user.setdefault(
+            "redirect_to",
+            "dashboard" if user.get("role") == "Project Leader" else "board",
+        )
         token = secrets.token_hex(24)
         SESSIONS[token] = user
         return {"token": token, "user": user}
-    except Exception as exc:
-        ValueError(exc)
+    except (ValueError, PermissionError, LookupError) as exc:
+        raise_http_error(exc, default_status=401)
+    finally:
+        conn.close()
+
+@app.post("/api/auth/register", status_code=201)
+def api_register(payload: RegisterPayload) -> Dict[str, Any]:
+    """Register a new user account and start an authenticated session."""
+    conn = get_connection()
+    try:
+        user = dict(
+            auth_service.register_user(
+                conn,
+                full_name=payload.full_name,
+                email=payload.email.strip().lower(),
+                role=payload.role,
+                password=payload.password,
+            )
+        )
+        user.setdefault(
+            "redirect_to",
+            "dashboard" if user.get("role") == auth_service.ROLE_LEADER else "board",
+        )
+        token = secrets.token_hex(24)
+        SESSIONS[token] = user
+        return {"token": token, "user": user}
+    except (ValueError, PermissionError, LookupError) as exc:
+        raise_http_error(exc, default_status=422)
     finally:
         conn.close()
 
@@ -86,6 +147,8 @@ def api_list_users(user: Dict[str, Any] = Depends(get_current_user)) -> Any:
     conn = get_connection()
     try:
         return auth_service.list_users(conn, user)
+    except (ValueError, PermissionError, LookupError) as exc:
+        raise_http_error(exc)
     finally:
         conn.close()
 
@@ -95,6 +158,8 @@ def api_list_projects(user: Dict[str, Any] = Depends(get_current_user)) -> Any:
     conn = get_connection()
     try:
         return board_service.list_visible_projects(conn, user)
+    except (ValueError, PermissionError, LookupError) as exc:
+        raise_http_error(exc)
     finally:
         conn.close()
 
@@ -104,10 +169,11 @@ def api_create_project(payload: ProjectPayload, user: Dict[str, Any] = Depends(g
     conn = get_connection()
     try:
         return project_service.create_project(conn, user, payload.name, payload.description)
-    except Exception as exc:
-        ValueError(exc)
+    except (ValueError, PermissionError, LookupError) as exc:
+        raise_http_error(exc)
     finally:
         conn.close()
+
 
 
 @app.put("/api/projects/{project_id}")
@@ -115,8 +181,8 @@ def api_update_project(project_id: int, payload: ProjectPayload, user: Dict[str,
     conn = get_connection()
     try:
         return project_service.update_project(conn, user, project_id, payload.name, payload.description)
-    except Exception as exc:
-        ValueError(exc)
+    except (ValueError, PermissionError, LookupError) as exc:
+        raise_http_error(exc)
     finally:
         conn.close()
 
@@ -125,9 +191,12 @@ def api_update_project(project_id: int, payload: ProjectPayload, user: Dict[str,
 def api_delete_project(project_id: int, user: Dict[str, Any] = Depends(get_current_user)) -> Any:
     conn = get_connection()
     try:
-        return project_service.delete_project(conn, user, project_id)
-    except Exception as exc:
-        ValueError(exc)
+        result = project_service.delete_project(conn, user, project_id)
+        if isinstance(result, dict) and "deleted" in result:
+            return result
+        return {"deleted": True if result is None else bool(result)}
+    except (ValueError, PermissionError, LookupError) as exc:
+        raise_http_error(exc)
     finally:
         conn.close()
 
@@ -147,8 +216,8 @@ def api_get_board(
         return board_service.get_kanban_board(
             conn, user, project_id, search_title, status, priority, assignee_id, sort_order
         )
-    except Exception as exc:
-        ValueError(exc)
+    except (ValueError, PermissionError, LookupError) as exc:
+        raise_http_error(exc)
     finally:
         conn.close()
 
@@ -158,8 +227,8 @@ def api_get_history(project_id: int, user: Dict[str, Any] = Depends(get_current_
     conn = get_connection()
     try:
         return project_service.get_project_history(conn, user, project_id)
-    except Exception as exc:
-        ValueError(exc)
+    except (ValueError, PermissionError, LookupError) as exc:
+        raise_http_error(exc)
     finally:
         conn.close()
 
@@ -179,8 +248,8 @@ def api_create_task(payload: TaskCreatePayload, user: Dict[str, Any] = Depends(g
             status=payload.status,
             description=payload.description,
         )
-    except Exception as exc:
-        ValueError(exc)
+    except (ValueError, PermissionError, LookupError) as exc:
+        raise_http_error(exc)
     finally:
         conn.close()
 
@@ -200,8 +269,8 @@ def api_update_task(task_id: int, payload: TaskUpdatePayload, user: Dict[str, An
             priority=payload.priority,
             deadline=payload.deadline,
         )
-    except Exception as exc:
-        ValueError(exc)
+    except (ValueError, PermissionError, LookupError) as exc:
+        raise_http_error(exc)
     finally:
         conn.close()
 
@@ -210,8 +279,11 @@ def api_update_task(task_id: int, payload: TaskUpdatePayload, user: Dict[str, An
 def api_delete_task(task_id: int, user: Dict[str, Any] = Depends(get_current_user)) -> Any:
     conn = get_connection()
     try:
-        return task_service.delete_task(conn, user, task_id)
-    except Exception as exc:
-        ValueError(exc)
+        result = task_service.delete_task(conn, user, task_id)
+        if isinstance(result, dict) and "deleted" in result:
+            return result
+        return {"deleted": True if result is None else bool(result)}
+    except (ValueError, PermissionError, LookupError) as exc:
+        raise_http_error(exc)
     finally:
         conn.close()

@@ -1,7 +1,7 @@
 import sqlite3
 from datetime import datetime, timezone
-from auth import require_authenticated,require_leader
-from db import transaction
+from src.auth import require_authenticated,require_leader
+from src.db import transaction
 
 def create_project(
     conn,
