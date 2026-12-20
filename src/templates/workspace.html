@@ -1,0 +1,73 @@
+{% from 'parts.html' import icon, avatar, logo, status, priority %}
+<div class="pb" data-version="{{version}}" data-failed="{{1 if error else 0}}">
+{% if not user %}
+  {% include "login.html" %}
+{% else %}
+  {% set dash = session.page == 'dashboard' and leader %}
+  {% set filters = session.filters %}
+  {% set page = 'Dashboard' if dash else 'Task board' %}
+  <div class="shell">
+    <div class="mobile-screen" data-op="menu"></div>
+    <aside>
+      <div class="brand-wrap">{{logo()}}<button data-op="menu" class="icon-btn mobile" aria-label="Close navigation">{{icon('x')}}</button></div>
+      <nav aria-label="Workspace">
+        <div class="kicker">Workspace</div>
+        {% if leader %}<button data-op="dashboard" class="nav {{'selected' if dash}}">{{ icon('grid') }}Dashboard</button>{% endif %}
+        <button data-op="board" class="nav {{'selected' if not dash}}">{{icon('board')}}Task board</button>
+      </nav>
+      <div class="project-nav">
+        <div class="kicker">Projects{% if leader %}<button data-op="new-project" aria-label="New project" title="New project" class="icon-btn">{{icon('plus',17)}}</button>{% endif %}</div>
+        {% for p in projects %}
+        <button data-op="select" data-id="{{ p.id }}" class="nav project-link {{'current' if p.id==session.project}}" title="{{p.name}}">
+          <i class="swatch hue-{{p.id%6}}"></i><span>{{p.name}}</span>{{icon('right',15) if p.id==session.project}}
+        </button>
+        {% endfor %}
+      </div>
+      <div class="account">
+        {{avatar(user.full_name, user.id)}}<div><strong>{{user.full_name}}</strong><small>{{user.role}}</small></div>
+        <button data-op="logout" title="Sign out" aria-label="Sign out" class="icon-btn">{{icon('logout')}}</button>
+      </div>
+    </aside>
+    <main class="workspace">
+      <header class="topbar">
+        <button class="icon-btn mobile" data-op="menu" aria-label="Open navigation">{{icon('menu',22)}}</button>
+        <div class="path">{{icon('folder',17)}} <span>Projects</span> {{icon('right',14)}}<b>{{page}}</b></div>
+        <div class="row tools">
+          {% if users %}<div class="team" aria-label="Workspace users">{% for m in users[:5] %}{{avatar(m.full_name,m.id)}}{% endfor %}{% if users|length > 5 %}<small>+{{users|length-5}}</small>{% endif %}</div>{% endif %}
+          <button class="icon-btn" data-op="refresh" aria-label="Refresh" title="Refresh">{{icon('refresh',18)}}</button>
+          <button class="icon-btn mobile" data-op="logout" aria-label="Sign out">{{icon('logout')}}</button>
+        </div>
+      </header>
+      <div class="content">
+        {% if error %}<div class="banner" role="alert">{{icon('alert')}}{{error}}</div>{% endif %}
+        {% if warning %}<div class="banner" role="status">{{icon('alert')}}{{warning}}</div>{% endif %}
+        {% if project %}
+          <div class="heading">
+            <div class="title"><h1>{{project.name}}</h1>
+              {% if project.description %}<p>{{project.description}}</p>{% endif %}
+            </div>
+            {% if dash %}
+            <div class="row heading-actions">
+              <button class="btn" data-op="edit-project" data-info="{{project|tojson|forceescape}}">{{icon('edit',16)}}Edit project</button>
+              <button class="btn primary" data-op="board">{{icon('board',17)}}Open board</button>
+            </div>
+            {% else %}
+              <button class="btn primary" data-op="new-task">{{icon('plus',19)}}New task</button>
+            {% endif %}
+          </div>
+          {% if dash %}{% include "dashboard.html" %}{% else %}{% include "board.html" %}{% endif %}
+        {% elif unavailable %}
+          <div class="empty-state"><h2>Workspace unavailable</h2><button class="btn" data-op="refresh">Try again</button></div>
+        {% else %}
+          <div class="empty-state">{{icon('folder',40)}}<h2>{{'Start a new project' if leader else 'No assigned projects yet'}}</h2>
+          {% if leader %}<button class="btn primary" data-op="new-project">{{icon('plus')}}Create project</button>
+          {% else %}<p>Projects will appear here when a team member assigns you a task.</p><button data-op="refresh" class="btn">Refresh</button>{% endif %}</div>
+        {% endif %}
+      </div>
+    </main>
+  </div>
+  {% include "dialogs.html" %}
+  {% if notice %}<div class="toast" role="status">{{icon('check')}}{{notice}}</div>{% endif %}
+{% endif %}
+<div class="pending"></div>
+</div>
