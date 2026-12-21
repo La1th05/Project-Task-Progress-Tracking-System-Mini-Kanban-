@@ -26,7 +26,7 @@ This repository implements the **Stage 3 Minimum Viable Product (MVP)** for the 
 | # | Full Name | University ID | Primary Role |
 | :-: | :--- | :--- | :--- |
 | 1 | Laith Bassam Mahmoud Jaber | `2300908020` | Team Leader — Backend CRUD, Business Logic & Integration |
-| 2 | Fares Jihad Rajab Al-Natsheh | `2300908018` | System Architecture (3-Tier) & Database Design (ER) |
+| 2 | Faris Jehad Rajab Al-Natsheh | `2300908018` | System Architecture (3-Tier) & Database Design (ER) |
 | 3 | Mashhour Rami Mashhour Abu Sneneh | `2350908014` | Requirements Analysis & Use Case Modeling (Mini-SRS) |
 | 4 | Qusai Riyad Shafiq Abu Khalil | `2350908018` | Frontend UI Mockups & User Flows |
 | 5 | Ziad Fadi Ata Al-Buraissi | `2300908093` | Testing, QA & Documentation |
